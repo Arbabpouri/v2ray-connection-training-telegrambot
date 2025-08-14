@@ -15,10 +15,11 @@ class BotConfigs:
     API_ID = 123
     API_HASH = ""
     BOT_TOKEN = ""
-    BOT_USERNAME = "BotBotBot" # withoud @
+    BOT_USERNAME = "BotBotVot" # withoud @
     REFERRALS_REQUIRED = 5
     
     START_MEDIA = "https://t.me/c/2838371658/4"
+    REFERRAL_IMAGE = r"./referral.jpg"
 
     MEDIAS = {
         "windows": [
@@ -526,8 +527,19 @@ async def callback_handler(event: CallbackQuery.Event) -> None:
                 await event.edit("❌ مشکلی پیش آمد, این مورد را به پشتیبانی گزارش دهید")
         
         case "referral":
-            await event.respond(f"لینک زیرمجموعه گیری شما : https://t.me/{BotConfigs.BOT_USERNAME}?start={event.sender_id}")
-                
+
+            message = await client.send_file(
+                entity=event.chat_id,
+                file=BotConfigs.REFERRAL_IMAGE,
+                message=f"لینک زیرمجموعه گیری شما : https://t.me/{BotConfigs.BOT_USERNAME}?start={event.sender_id}",
+            )
+
+            await client.send_message(
+                entity=event.chat_id,
+                message='این لینکو برا دوستات بفرست',
+                reply_to=message
+            )
+
         case "vip_config":
             
             with Session(engine) as session:
@@ -625,7 +637,8 @@ async def send_to_all(event: Message) -> None:
     
     except Exception as e:
         print(e)
-      
+
+
 if __name__ == "__main__":
     print("bot is run")
     client.run_until_disconnected()
